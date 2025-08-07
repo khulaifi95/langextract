@@ -51,6 +51,7 @@ class DataLibToDictParameterizedTest(parameterized.TestCase):
               "document_id": "docA",
               "extractions": [
                   {
+                      "uid": None,
                       "extraction_class": "note",
                       "extraction_text": "short sentence",
                       "char_interval": None,
@@ -61,6 +62,7 @@ class DataLibToDictParameterizedTest(parameterized.TestCase):
                       "attributes": None,
                   },
               ],
+              "relations": None,
               "text": "Just a short sentence.",
           },
       ),
@@ -93,6 +95,7 @@ class DataLibToDictParameterizedTest(parameterized.TestCase):
               "document_id": "docB",
               "extractions": [
                   {
+                      "uid": None,
                       "extraction_class": "patient",
                       "extraction_text": "Jane",
                       "char_interval": None,
@@ -103,6 +106,7 @@ class DataLibToDictParameterizedTest(parameterized.TestCase):
                       "attributes": None,
                   },
                   {
+                      "uid": None,
                       "extraction_class": "symptom",
                       "extraction_text": "headache",
                       "char_interval": {"start_pos": 24, "end_pos": 32},
@@ -113,6 +117,7 @@ class DataLibToDictParameterizedTest(parameterized.TestCase):
                       "attributes": None,
                   },
               ],
+              "relations": None,
               "text": "Patient Jane reported a headache.",
           },
       ),
@@ -149,6 +154,7 @@ class DataLibToDictParameterizedTest(parameterized.TestCase):
               "document_id": "docC",
               "extractions": [
                   {
+                      "uid": None,
                       "extraction_class": "condition",
                       "extraction_text": "chest pain",
                       "char_interval": {"start_pos": 12, "end_pos": 22},
@@ -162,6 +168,7 @@ class DataLibToDictParameterizedTest(parameterized.TestCase):
                       },
                   },
                   {
+                      "uid": None,
                       "extraction_class": "symptom",
                       "extraction_text": "cough",
                       "char_interval": None,
@@ -172,6 +179,7 @@ class DataLibToDictParameterizedTest(parameterized.TestCase):
                       "attributes": None,
                   },
               ],
+              "relations": None,
               "text": "He has mild chest pain and a cough.",
           },
       ),

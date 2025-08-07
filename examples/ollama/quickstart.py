@@ -17,31 +17,42 @@
 
 import argparse
 import os
+import shutil
+import subprocess
 
+from langextract import knowledge_graph
 import langextract as lx
 
 
 def run_extraction(model_id="gemma2:2b", temperature=0.3):
   """Run a simple extraction example using Ollama."""
-  input_text = "Isaac Asimov was a prolific science fiction writer."
+  input_text = "Romeo loves Juliet, but Tybalt hates Romeo."
 
-  prompt = "Extract the author's full name and their primary literary genre."
+  prompt = (
+      "Extract characters and their relationships from the text. "
+      "Assign a unique ID to each character."
+  )
 
   examples = [
       lx.data.ExampleData(
-          text=(
-              "J.R.R. Tolkien was an English writer, best known for"
-              " high-fantasy."
-          ),
+          text="Benvolio is a friend of Romeo.",
           extractions=[
               lx.data.Extraction(
-                  extraction_class="author_details",
-                  # extraction_text includes full context with ellipsis for clarity
-                  extraction_text="J.R.R. Tolkien was an English writer...",
-                  attributes={
-                      "name": "J.R.R. Tolkien",
-                      "genre": "high-fantasy",
-                  },
+                  uid="char1",
+                  extraction_class="character",
+                  extraction_text="Benvolio",
+              ),
+              lx.data.Extraction(
+                  uid="char2",
+                  extraction_class="character",
+                  extraction_text="Romeo",
+              ),
+          ],
+          relations=[
+              lx.data.Relation(
+                  relation_class="is_friend_of",
+                  subject_uid="char1",
+                  object_uid="char2",
               )
           ],
       )
@@ -86,17 +97,45 @@ def main():
         model_id=args.model_id, temperature=args.temperature
     )
 
+    print("Extractions:")
     for extraction in result.extractions:
-      print(f"Class: {extraction.extraction_class}")
-      print(f"Text: {extraction.extraction_text}")
-      print(f"Attributes: {extraction.attributes}")
+      print(
+          f"  - UID: {extraction.uid}, Class: {extraction.extraction_class}, "
+          f"Text: '{extraction.extraction_text}'"
+      )
 
-    print("\n✅ SUCCESS! Ollama is working with langextract")
+    print("\nRelations:")
+    for relation in result.relations:
+      print(
+          f"  - {relation.subject_uid} -> {relation.object_uid} "
+          f"({relation.relation_class})"
+      )
+
+    # Generate and save the knowledge graph
+    kg = knowledge_graph.to_knowledge_graph(result)
+    output_filename = "knowledge_graph.gv"
+    kg.render(output_filename, format="png", view=False)
+
+    print(f"\n✅ SUCCESS! Ollama is working with langextract.")
+    print(f"Knowledge graph saved to '{output_filename}.png'")
+
+    # Check if graphviz is installed and provide instructions
+    if not shutil.which("dot"):
+      print("\nNOTE: To view the graph, you need to install Graphviz.")
+      print("See: https://graphviz.org/download/")
+    else:
+      print(f"To view the graph, run: open {output_filename}.png")
+
     return True
 
   except ConnectionError as e:
     print(f"\nConnectionError: {e}")
     print("Make sure Ollama is running: 'ollama serve'")
+    return False
+  except subprocess.CalledProcessError as e:
+    print(f"\nGraphviz Error: {e}")
+    print("Graphviz is required to render the knowledge graph.")
+    print("Please install it from: https://graphviz.org/download/")
     return False
   except Exception as e:
     print(f"\nError: {type(e).__name__}: {e}")
